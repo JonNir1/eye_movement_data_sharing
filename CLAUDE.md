@@ -398,14 +398,15 @@ Use the project venv — the system Python does not have the required packages:
 ```
 
 Python 3.14. Python dependencies are in `python_requirements.txt` (pinned to the versions the analyses were run with) and the R
-ones in `r_requirements.txt` (R 4.5.2); keep both in step when a package is added or upgraded.
+ones in `r_requirements.txt` (R 4.5.2; pinned to the minor version, so newer patch releases are allowed, with the version the
+reported results were produced with in a comment); keep both in step when a package is added or upgraded.
 
 **R** (4.5.2) is used only for the mixed models `statsmodels` cannot fit (Poisson and negative-binomial
 LMEs in nb 10, and the Gaussian one they are compared with), through `lme4`. The package library is `C:\Users\nirjo\R_library\4.5`, and `R_LIBS_USER`
 must point at it (`helpers.config.R_LIBRARY_DIR` does, unless the variable is already set). It holds
-`lme4` 2.0-1, `lmerTest`, `glmmTMB`, `broom.mixed`, `emmeans`, `performance` and `jsonlite`, and, for
-`helpers.equivalence`, `TOSTER` 0.8.6, `BayesFactor` 0.9.12-4.8 and `bayesplay` 0.9.3 (run by `helpers/equivalence.R`
-through the same JSON bridge); `DHARMa` and `car` are **not** installed. `Rscript` is `C:\Program Files\R\R-4.5.2\bin\Rscript.exe`. Models are fitted by
+`lme4` 2.0, `lmerTest`, `performance` and `jsonlite`, and, for `helpers.equivalence`, `TOSTER` 0.8, `BayesFactor` 0.9
+and `bayesplay` 0.9 (run by `helpers/equivalence.R` through the same JSON bridge). `glmmTMB`, `broom.mixed`, `emmeans`,
+`DHARMa` and `car` are not used by the code. `Rscript` is `C:\Program Files\R\R-4.5.2\bin\Rscript.exe`. Models are fitted by
 `helpers.r_models.fit_glmm()`, which runs `helpers/fit_glmm.R` as a subprocess and reads the results back as
 JSON: there is no `rpy2` in the venv, and none should be added.
 

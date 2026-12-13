@@ -1,17 +1,19 @@
-# R 4.5.2 (2025-10-31). Pinned to the versions the analyses were run with.
+# R 4.5.2 (2025-10-31). Pinned to the minor version; newer patch releases are allowed.
+# The comment on each line is the version the reported results were produced with.
 # Library: C:\Users\nirjo\R_library\4.5 (helpers.config.R_LIBRARY_DIR points at it). The code calls R through
 # helpers/fit_glmm.R and helpers/equivalence.R, which load only the packages below.
 #
 # Install a package into that library with, for example:
 #   Rscript -e 'install.packages("BayesFactor", lib = "C:/Users/nirjo/R_library/4.5", repos = "https://cloud.r-project.org")'
-# (a pinned older version needs the CRAN archive, or remotes::install_version).
-lme4==2.0.1
-lmerTest==3.2.1
-performance==0.17.0
-jsonlite==2.0.0
-MASS==7.3.65            # ships with R
-TOSTER==0.8.6
-BayesFactor==0.9.12.4.8
-bayesplay==0.9.3
+# Once CRAN moves past the allowed minor version, a Windows binary needs a dated snapshot, e.g.
+# repos = "https://packagemanager.posit.co/cran/2026-08-01" (lme4 2.0-6, performance 0.17.1); no Rtools needed.
+lme4==2.0.*             # 2.0.1
+lmerTest==3.2.*         # 3.2.1
+performance==0.17.*     # 0.17.0
+jsonlite==2.0.*         # 2.0.0
+MASS==7.3.*             # 7.3.65, ships with R
+TOSTER==0.8.*           # 0.8.6
+BayesFactor==0.9.*      # 0.9.12.4.8
+bayesplay==0.9.*        # 0.9.3
 #
-# Installed in the library but not used by the code: glmmTMB 1.1.14, broom.mixed 0.2.9.7, emmeans 2.0.3
+# Not used by the code, so not required: glmmTMB, broom.mixed, emmeans
