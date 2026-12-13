@@ -16,4 +16,4 @@ TOSTER==0.8.*           # 0.8.6
 BayesFactor==0.9.*      # 0.9.12.4.8
 bayesplay==0.9.*        # 0.9.3
 #
-# Installed in the library but not used by the code: glmmTMB 1.1.14, broom.mixed 0.2.9.7, emmeans 2.0.3
+# Not used by the code, so not required: glmmTMB, broom.mixed, emmeans
