@@ -549,7 +549,7 @@ changing the text too.
   accepted only when title similarity is high, first *and* last author match exactly, and
   the preprint year is at or before the publication year.
 - **Figure annotations** (nb 09): the sharing coefficient is `b` (unstandardized, on the log scale), not `beta`,
-  from Model 3, written `b=0.03, p=0.805` (leading zero, deliberately not APA). Both outcomes are plotted on
+  from Model 3, written `b=0.09, p=0.505` (leading zero, deliberately not APA). Both outcomes are plotted on
   the scale the models are fitted on, `log(1 + citations)` and `log(imputed FWCI)`, with tick labels in the
   original units; colors come from `CLASS_COLORS`. The one exception is the supplementary granularity
   figure, whose bars show raw means +/- SEM (citations through 2025, and FWCI with a line at 1, the field
