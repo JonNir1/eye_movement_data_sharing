@@ -136,8 +136,11 @@ Decisions already taken, each of which needs re-arguing before it is changed:
   (2 and 3, in nb 07 and nb 08) are fitted by REML, which gives less biased variance components (venue
   variance, ICC, R^2) with only 22 venues; ML would only be needed to compare fixed-effects structures
   by AIC or likelihood ratio, which these notebooks do not do (nb 10's R fits are ML, because its
-  time-term comparison changes the fixed effects). Model 2 of nb 07 is fitted with `method="cg"`, because statsmodels' default optimizer
-  stalls short of the maximum on it and reports no convergence. Convergence, R^2 and venue ICC are shown for each, and the sharing effect is compared across all four (AIC/BIC are
+  time-term comparison changes the fixed effects). **Every statsmodels mixed model (nb 07, 08, 09, 99) is fitted with
+  `method="cg"`, never the default optimizer**, which stalls short of the maximum on both citation models (nb 07, Models 2 and 3) and on the
+  granularity ones, sometimes while reporting convergence. With `cg` they match lme4. The models fitted in R (nb 10, 11, 12, and the
+  last-author models of nb 99) keep lme4's own optimizers: `cg` is not among them, and `nloptwrap`, `bobyqa` and `Nelder_Mead` agree on them
+  (the Poisson needs `bobyqa` to converge cleanly). Convergence, R^2 and venue ICC are shown for each, and the sharing effect is compared across all four (AIC/BIC are
   deliberately not used); nb 07 and nb 08 share `helpers.stats.model_diagnostics` and `sharing_effect`
   for this, `pairwise_contrasts` for the three granularity contrasts and `granularity_wald_test` for the omnibus test. The granularity
   comparison repeats the four models on the 82 sharers only (baseline PARTICIPANT), with the pairwise contrasts (two-sided, BH across
@@ -147,8 +150,8 @@ Decisions already taken, each of which needs re-arguing before it is changed:
   contribute a single article, which is too thin to estimate between-venue variance: a singleton
   venue carries no information toward separating venue variance from residual. The fit shows it:
   the venue variance is small (ICC 0.04 and 0.03 in nb 07, 0.04 and 0.01 in nb 08 for Models 2 and 3). Calling that a
-  mixed-effects model overstates what was fitted. The four granularity mixed models are fitted with `method="cg"`
-  (as is the main Model 2), because statsmodels' default optimizer stalls on the 82 sharers (it stops at a
+  mixed-effects model overstates what was fitted. The four granularity mixed models are where `method="cg"`
+  matters most: statsmodels' default optimizer stalls on the 82 sharers (it stops at a
   log-likelihood 0.8 below the optimum with a venue variance of 0.135 against 0.026, and reports no
   convergence); `cg` agrees with lme4 to the digits printed. One rule for both notebooks, so the two
   granularity analyses match each other; it does break the match with the main analyses, which
@@ -334,7 +337,7 @@ rediscovered or lost. Nothing here is written yet.
   conservative specification, which keeps that section short and avoids specifying four models in
   the Methods. The venue-free estimates belong here instead, in a paragraph on what venue is doing:
   `b = 0.19, p = 0.050` for citation counts (nb 07) and `b = 0.22, p = 0.072` for FWCI (nb 08), against
-  `0.09` and `0.12` once venue is adjusted for. Adjusting for venue cuts the estimate by roughly 53%
+  `0.09` and `0.12` once venue is adjusted for. Adjusting for venue cuts the estimate by roughly 52%
   and 47% respectively, and neither end of that range is significant (Model 0 for citations only just).
 
   The paragraph's job is to lay out the two readings without picking one, since this corpus cannot
@@ -478,7 +481,10 @@ Check any pipeline change against these counts:
 - 251 records after dropping those without a valid title or link
 - 11 OpenAlex queries fail, 6 more return duplicate DOIs
 - **N = 234** analytic sample
-- Groups: `NONE` = 152, `FIX` = 33, `TRIAL` = 26, `PPT` = 23 (sharing total = 82)
+- Groups: `NONE` = 152, `FIX` = 33, `TRIAL` = 26, `PPT` = 23 (sharing total = 82; 85 share data or any other material)
+
+No test pins these counts: tests never read the real data (`tests/test_corpus.py` checks the exclusion rules on a stubbed corpus), so compare
+them with what `load_or_build(rebuild=True)` and nb 02 print.
 
 Articles that shared at more than one level are classified at the **finest** granularity
 available (fixation > trial > participant), so the groups never double-count.
@@ -551,17 +557,18 @@ changing the text too.
   accepted only when title similarity is high, first *and* last author match exactly, and
   the preprint year is at or before the publication year.
 - **Figure annotations** (nb 09): the sharing coefficient is `b` (unstandardized, on the log scale), not `beta`,
-  from Model 3, written `b=0.09, p=0.505` (leading zero, deliberately not APA). Both outcomes are plotted on
+  from Model 3, written `b=0.09, p=0.494` (leading zero, deliberately not APA). Both outcomes are plotted on
   the scale the models are fitted on, `log(1 + citations)` and `log(imputed FWCI)`, with tick labels in the
   original units; colors come from `CLASS_COLORS`. The one exception is the supplementary granularity
   figure, whose bars show raw means +/- SEM (citations through 2025, and FWCI with a line at 1, the field
   average): its caption has to say the omnibus tests were fitted on the log scale.
-- **Statistics**: alpha = 0.05. Tests of the sharing hypothesis are **one-sided**; the covariate
-  comparisons in nb 05 are two-sided. Multiplicity is handled with Benjamini-Hochberg FDR.
+- **Statistics**: alpha = 0.05. **Univariate tests of the sharing hypothesis are one-sided** (nb 07, 08, 12, and their
+  Bayes factors); **every regression coefficient is tested two-sided**, the sharing one included, and so are the covariate
+  comparisons in nb 05 and the census-time check in nb 01. Multiplicity is handled with Benjamini-Hochberg FDR.
 - **Feature matrix**: `build_feature_matrix()` also carries `Venue Name` (a string), the grouping
   factor for the mixed-effects models in nb 07. It is not a predictor, so any loop or correlation over
   the matrix's columns must exclude it, along with `Sharing Class` where relevant.
-- **Collinearity** is currently clean and should stay so: max pairwise r = 0.29,
+- **Collinearity** is currently clean and should stay so: max pairwise r = 0.30,
   max VIF = 1.2 across the seven predictors.
 
 ## Result invariants
@@ -579,8 +586,8 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   ICC about 0.08.
 - **Multivariable citation models (nb 07)**: the sharing coefficient is not significant in any of the four,
   though Model 0 sits on the line: b = 0.187 (cluster-robust p = 0.050, 95% CI -0.0002 to 0.375) with no venue
-  term (Model 0), then 0.134 (p = 0.29), 0.127 (p = 0.34) and 0.087 (p = 0.51) for Models 1-3, so adjusting
-  for venue cuts the estimate by about 53%. In Model 3, venue impact is significant (b = 0.165, p = 0.024) and
+  term (Model 0), then 0.134 (p = 0.29), 0.127 (p = 0.34) and 0.089 (p = 0.49) for Models 1-3, so adjusting
+  for venue cuts the estimate by about 52%. In Model 3, venue impact is significant (b = 0.162, p = 0.023) and
   log age dominates (b = 1.13, p < 0.001). The univariate one-sided t-test on `log(1 + citations)` is also null
   (t = 0.76, p = 0.22, d = 0.11).
 - **Age-adjusted residuals** (v1, superseded, nb 07; the published numbers with 80 sharers, not re-run): sharers accrue ~17.8% more citations, but only marginally
@@ -656,8 +663,8 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   0.105); open access is inconclusive: equivalence cannot be established (OR 2.00, 90% CI 0.96 to 3.82, p = 0.46, smallest bound 3.8).
   *nb 07:* the unadjusted difference is 0.097 (90% CI -0.11 to 0.31), inconclusive within +-0.3 (p = 0.056), one-sided JZS BF01 = 3.2. The
   sharing coefficient, +-0.3: Model 0 [0.032, 0.342] p = 0.112 inconclusive, Model 1 [-0.074, 0.342] p = 0.094 inconclusive,
-  Model 2 [-0.090, 0.343] p = 0.094 inconclusive, Model 3 [-0.127, 0.301] p = 0.051 inconclusive (knife-edge); BF01 0.53, 1.60, 1.69,
-  2.08 (anecdotal, and Model 0 favours an effect), 0.44 to 1.34 at SD 0.15 and 0.89 to 3.8 at SD 0.6; granularity omnibus `lmBF`
+  Model 2 [-0.090, 0.343] p = 0.094 inconclusive, Model 3 [-0.125, 0.303] p = 0.052 inconclusive (knife-edge); BF01 0.53, 1.60, 1.69,
+  2.07 (anecdotal, and Model 0 favours an effect), 0.44 to 1.34 at SD 0.15 and 0.89 to 3.8 at SD 0.6; granularity omnibus `lmBF`
   BF01 = 3.3 (error 0.9%). *nb 08:* the FWCI sharing coefficient is inconclusive in all four models (90% upper limits 0.43, 0.40,
   0.42, 0.37; TOST p 0.27, 0.17, 0.19, 0.12), BF01 0.61, 1.46, 1.42, 1.73 (0.56 to 1.2 at SD 0.15, 0.96 to 3.0 at SD 0.6); the
   Mann-Whitney's one-sided JZS BF10 = 1.70 (1.29 and 0.95 at the wider scales; the *t*-test on the log scale has one-sided
@@ -690,8 +697,8 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   than strengthens, which is the significant sharing-by-time interaction restated. The predicted non-sharing total (9.19)
   sits on the observed mean (9.02), so the back-transform is calibrated; the sharing one (10.71 against an observed 12.31)
   is the adjustment. Colavizza's 25% falls inside both adjusted intervals, so these data neither reproduce nor exclude it.
-- **Covariate comparison**: sharers publish in higher-impact venues, are 4.58x more likely
-  to have a preprint, and are more recent. Author count does not differ and is equivalent within +-0.5 SD;
+- **Covariate comparison**: sharers publish in higher-impact venues, have 4.58x the odds of a
+  preprint (an odds ratio, not a ratio of probabilities: 36.6% vs. 11.2%, i.e. 3.3x), and are more recent. Author count does not differ and is equivalent within +-0.5 SD;
   U.S. authorship does not differ significantly but equivalence is inconclusive; open-access status does not differ
   significantly after FDR either (p_FDR = 0.152), but equivalence cannot be established (sharers 90% open access vs 82%, OR 2.0), so
   "no difference in open access" is **not** supported.
