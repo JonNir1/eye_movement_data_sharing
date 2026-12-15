@@ -232,6 +232,11 @@ Decisions already taken, each of which needs re-arguing before it is changed:
   `log_weeks_since_pub`, and with no age-related predictor: the sharing-by-time coefficient is the same, and
   AIC does not need an age term (see the invariants).
 
+  **Robustness #4 (the covariates' trajectories).** The winner refitted with every covariate also interacting with time. These
+  interactions are **not** part of the hypothesis or the main model, and are not interpreted; the check is only that their omission does not bias the sharing-by-time
+  coefficient, since sharing articles differ from the rest in venue, preprints and age. (The notebook numbers its checks by section, #1 to #6: time,
+  offset, tail, age, covariate trajectories, family.)
+
   Limits stated in the notebook: serial correlation within an article is not modelled, and the age term
   (cohort) plus k absorb any linear calendar-year trend into the k slope.
 
@@ -609,7 +614,7 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   three significant (`k + k^2` p = 0.033, `log(k)` p = 0.044) and linear `k` not (b = -0.073 per SD, p = 0.060). With
   random intercepts only all four are significant (p = 0.004 to 0.013) and the SE is about 18% smaller
   (0.032 vs. 0.039), which is what the slope corrects. **This is no longer an effect that is significant in
-  every refit** (3 of 4 candidates, 3 of 5 outcomes, 3 of 3 age adjustments, 2 of 3 families, see below), which was
+  every refit** (3 of 4 candidates, 3 of 5 outcomes, 3 of 3 age adjustments, 2 of 3 families, and not with the covariates' trajectories, see below), which was
   the author's rule for reporting it as significant, so how to report it is for the author to revisit; it is
   also a small effect (about -4.2% per year, and no gain in marginal R2), which the text should not inflate. The figure shows predicted mean citations per year for a typical article (with the raw observed means as open markers: circles for sharing, squares for non-sharing; the predictions are filled,
   `SHOW_OBSERVED_MEANS`; they are unadjusted, the curves are adjusted), back-transformed
@@ -626,7 +631,8 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   Age adjustment (winner refits): categorical publication year b = -0.087 (p = 0.029, AIC 2378.3), no age
   predictor b = -0.088 (p = 0.027, AIC 2369.5), against -0.088 (p = 0.026, AIC 2370.4) with
   `log_weeks_since_pub`: the interaction does not depend on the age term, and AIC does not favour either
-  age term. Families (winner): raw-count Gaussian b = -0.33 citations per SD (SE 0.21, p = 0.11, not
+  age term. Covariates' trajectories (every covariate x `k_z` added; full structure, converged): b = -0.083 (SE 0.043, p = 0.053, AIC 2377.8), so the
+  estimate keeps 94% of its size but is not significant; the six terms do not improve the fit (chi2(6) = 4.5, p = 0.60). Families (winner): raw-count Gaussian b = -0.33 citations per SD (SE 0.21, p = 0.11, not
   significant), Poisson rate ratio 0.872 per SD (p = 0.025, AIC 5506.9, full structure). The negative binomial
   with theta fixed at its random-intercept estimate did **not** converge (or was singular) with the full
   structure and fell back to random intercepts (rate ratio 0.878, p = 0.0019, AIC 5552.9): that p is not
@@ -692,7 +698,7 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   within +-0.3 (TOST p = 0.075, 90% interval up to 0.32), i.e. an advantage up to about 38% is not excluded. On the count scale the same contrast is
   3.32 vs 2.67 citations, ratio 1.24 (the two ratios differ because one compares geometric means of 1 + y and the other
   back-transformed means). **Years 1 to 3 cumulative:** unadjusted p = 0.007 (two-sided 0.015, CLES 0.60, means 12.3 vs
-  9.0); adjusted 10.71 vs 9.19 predicted citations, difference +1.51 (95% CI -0.85 to +3.88, ratio 1.165, p = 0.21, a
+  9.0); adjusted 10.71 vs 9.19 predicted citations, difference +1.51 (95% CI -0.85 to +3.88, p = 0.21), ratio 1.165 (95% CI 0.92 to 1.47, on the log ratio; both with a
   delta-method SE with the variance components held fixed, so slightly optimistic). Pooling the three years dilutes rather
   than strengthens, which is the significant sharing-by-time interaction restated. The predicted non-sharing total (9.19)
   sits on the observed mean (9.02), so the back-transform is calibrated; the sharing one (10.71 against an observed 12.31)
