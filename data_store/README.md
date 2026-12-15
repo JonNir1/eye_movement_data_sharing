@@ -59,38 +59,52 @@ Three known problems in the data, recorded here so that anyone reusing the corpu
 removed, lost or corrected.
 
 ### Duplicate Records
-Eight articles appear **twice** in Godwin et al.'s spreadsheet, once keyed by a bare DOI with a title, and
-once by a publisher URL with the title missing. Because both the link and the title differ between the two
-copies, de-duplicating on `(PAPER_LINK, PAPER_TITLE)` does not catch them; they collapse only once OpenAlex
-resolves both forms to the same DOI, which is why the exclusion cascade reports them as "duplicate DOIs".
+Thirteen articles appear **twice** in Godwin et al.'s spreadsheet, typically once keyed by a bare DOI with a
+title, and once by a publisher URL with the title missing. Because both the link and the title differ between
+the two copies, de-duplicating on `(PAPER_LINK, PAPER_TITLE)` does not catch them. Eight pairs collapse once
+OpenAlex resolves both forms to the same DOI, which is why the exclusion cascade reports them as "duplicate
+DOIs". The other five, marked † below, never collapsed: OpenAlex could not resolve the URL copy (see
+Incorrect Records), so the match rests on its manually recovered DOI.
 
-**Five of the eight pairs carry conflicting sharing codes**, one copy recording a granularity and the other
+**Five of the eight unmarked pairs carry conflicting sharing codes**, one copy recording a granularity and the other
 recording none. A naive keep-first de-duplication would therefore change an article's classification
 depending on row order, so `prepare_data._SHARING_CORRECTIONS` pins the class for all eight by DOI.
 
+The codes of the † pairs are **not** merged: each of those articles keeps the codes of the copy that has
+metadata. As a result, `10.1037/xhp0000618` and `10.1167/18.13.11` are analysed as not sharing, although
+their URL copies record fixation- and trial-level data. `10.1167/17.12.8` is not in the sample at all: the
+copy with metadata is coded as not human research, but the URL copy, which codes it as an eligible human
+eye-tracking study with trial-level data, is the correct one.
+
 Row numbers are 0-based positions in the source sheet; add 2 for the Excel row number.
 
-| Kept Row | Duplicate Row | DOI                        | Title                                                                                                                                           | Authors                                                              | Sharing codes             |
-|----------|---------------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|---------------------------|
-| 10       | 86            | 10.3758/s13414-018-1579-7  | Lack of free choice reveals the cost of multiple-target search within and across feature dimensions                                             | Ort, E; Fahrenfort, JJ; Olivers, CNL                                 | FIXATION / FIXATION       |
-| 21       | 82            | 10.3758/s13423-021-01944-7 | Understanding the collinear masking effect in visual search through eye tracking                                                                | Hsiao, JH; Chan, AB; An, J; Yeh, S; Jingling, L                      | PARTICIPANT / PARTICIPANT |
-| 75       | 84            | 10.1038/s41598-018-37548-w | Searchers adjust their eye-movement dynamics to target characteristics in natural scenes                                                        | Rothkegel, LOM; Schütt, HH; Trukenbrod, HA; Wichmann, FA; Engbert, R | FIXATION / FIXATION       |
-| 83       | 109           | 10.3758/s13414-017-1328-3  | Comparing visual search and eye movements in bilinguals and monolinguals                                                                        | Ratiu, I; Hout, MC; Walenchok, SC; Azuma, T; Goldinger, SD           | FIXATION / NONE           |
-| 88       | 216           | 10.3758/s13414-017-1354-1  | Categorical templates are more useful when features are consistent: Evidence from eye movements during search for societally important vehicles | Hout, MC; Robbins, A; Godwin, HJ; Fitzsimmons, G; Scarince, C        | FIXATION / NONE           |
-| 98       | 358           | 10.1177/1747021820919351   | Dynamics of attentional and oculomotor orienting in visual foraging tasks                                                                       | Tagu, J; Kristjánsson, Á                                             | FIXATION / NONE           |
-| 99       | 295           | 10.3758/s13423-021-01920-1 | Eye-movements reveal semantic interference effects during the encoding of naturalistic scenes in long-term memory                               | Mikhailova, A; Raposo, A; Della Sala, S; Coco, MI                    | TRIAL / NONE              |
-| 104      | 217           | 10.3758/s13414-021-02336-8 | Comparing imagery and perception: Using eye movements to dissociate mechanisms in search                                                        | Cochrane, BA; Wang, C; Pratt, J; Milliken, B; Sun, H                 | TRIAL / NONE              |
+| Kept Row | Duplicate Row | DOI                             | Title                                                                                                                                           | Authors                                                              | Sharing codes             |
+|----------|---------------|---------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|---------------------------|
+| 0 †      | 1             | 10.1167/jov.20.7.8              | How spatial frequencies and color drive object search in real-world scenes: A new eye-movement corpus                                           | Cajar, A; Engbert, R; Laubrock, J                                    | FIXATION / FIXATION       |
+| 10       | 86            | 10.3758/s13414-018-1579-7       | Lack of free choice reveals the cost of multiple-target search within and across feature dimensions                                             | Ort, E; Fahrenfort, JJ; Olivers, CNL                                 | FIXATION / FIXATION       |
+| 21       | 82            | 10.3758/s13423-021-01944-7      | Understanding the collinear masking effect in visual search through eye tracking                                                                | Hsiao, JH; Chan, AB; An, J; Yeh, S; Jingling, L                      | PARTICIPANT / PARTICIPANT |
+| 53 †     | 101           | 10.1016/j.cognition.2021.104935 | The selection balance: Contrasting value, proximity and priming in a multitarget foraging task                                                  | Tagu, J; Kristjánsson, Á                                             | FIXATION / FIXATION       |
+| 75       | 84            | 10.1038/s41598-018-37548-w      | Searchers adjust their eye-movement dynamics to target characteristics in natural scenes                                                        | Rothkegel, LOM; Schütt, HH; Trukenbrod, HA; Wichmann, FA; Engbert, R | FIXATION / FIXATION       |
+| 83       | 109           | 10.3758/s13414-017-1328-3       | Comparing visual search and eye movements in bilinguals and monolinguals                                                                        | Ratiu, I; Hout, MC; Walenchok, SC; Azuma, T; Goldinger, SD           | FIXATION / NONE           |
+| 88       | 216           | 10.3758/s13414-017-1354-1       | Categorical templates are more useful when features are consistent: Evidence from eye movements during search for societally important vehicles | Hout, MC; Robbins, A; Godwin, HJ; Fitzsimmons, G; Scarince, C        | FIXATION / NONE           |
+| 98       | 358           | 10.1177/1747021820919351        | Dynamics of attentional and oculomotor orienting in visual foraging tasks                                                                       | Tagu, J; Kristjánsson, Á                                             | FIXATION / NONE           |
+| 99       | 295           | 10.3758/s13423-021-01920-1      | Eye-movements reveal semantic interference effects during the encoding of naturalistic scenes in long-term memory                               | Mikhailova, A; Raposo, A; Della Sala, S; Coco, MI                    | TRIAL / NONE              |
+| 104      | 217           | 10.3758/s13414-021-02336-8      | Comparing imagery and perception: Using eye movements to dissociate mechanisms in search                                                        | Cochrane, BA; Wang, C; Pratt, J; Milliken, B; Sun, H                 | TRIAL / NONE              |
+| 107 †    | 94            | 10.1167/18.13.11                | Anchoring visual search in scenes: Assessing the role of anchor objects on eye movements during visual search                                   | Boettcher, SEP; Draschkow, D; Dienhart, E; Vo, MLH                   | NONE / FIXATION           |
+| 127 †    | 91            | 10.1037/xhp0000618              | Expectations and Perceptual Priming in a Visual Search Task: Evidence From Eye Movements and Behavior                                           | Shurygina, O; Kristjansson, A; Tudge, L; Chetverikov, A              | NONE / FIXATION           |
+| 379 †    | 79            | 10.1167/17.12.8                 | To search or to like: Mapping fixations to differentiate two forms of incidental scene memory                                                   | Choe, KW; Kardan, O; Kotabe, HP; Henderson, JM; Berman, MG           | NONE / TRIAL              |
 
-All eight surviving copies are in the N = 234 sample. My article states *6 articles* were duplicates, because two of
-the eight were already filtered out based on year or topic, but the table above shows all eight.
+All eight unmarked surviving copies are in the N = 234 sample, as are four of the five † articles. My article
+states *6 articles* were duplicates: two of the eight unmarked pairs had one copy already filtered out based
+on year or topic, and the † pairs are invisible to the exclusion cascade.
 
 ### Incorrect Records
 Eleven records passed the topic and year filters but could not be matched to OpenAlex automatically, because Godwin
 et al.'s sheet gave **no title and no authors, only a link**, so they were initially dropped from analysis. Nine of
 the links could not be resolved at all, because the publisher blocks automated requests; the remaining two yielded a
 malformed DOI that OpenAlex answered with a 404.<br>
-I manually recovered the DOIs and titles for these eleven, but they remain excluded from the $N=234$ sample, and this
-table exists so that the loss is visible and the records are recoverable.
+I manually recovered the DOIs and titles for these eleven, but these records remain excluded from the $N=234$ sample (four of the articles are in it through their other
+copy, see Duplicate Records), and this table exists so that the loss is visible and the records are recoverable.
 
 | Row | Title                                                                                                                          | Correct DOI                     | Godwin class | Why the lookup failed                                               | Broken Link                                     |
 |-----|--------------------------------------------------------------------------------------------------------------------------------|---------------------------------|--------------|---------------------------------------------------------------------|-------------------------------------------------|
@@ -117,9 +131,10 @@ Two of the eleven need more than a corrected DOI:
 
 The loss is not neutral with respect to data sharing. Godwin et al. audited all eleven and found an OSF link
 for every one: **ten shared eye-movement data** (eight at fixation level, two at trial level), and the
-eleventh shared materials, an experiment and a codebook but no data. Recovering the nine that are genuine
-journal articles, i.e. excluding the correction notice and the preprint, would take the sample from 234 to
-243 articles, the sharing group from 80 to 88, and the fixation class from 31 to 37.
+eleventh shared materials, an experiment and a codebook but no data. Of the nine that are genuine journal
+articles (excluding the correction notice and the preprint), four are already in the sample. Adding the other
+five, and merging the codes of the † pairs, would take the sample from 234 to 239 articles, the sharing group
+from 80 to 86, and the fixation class from 31 to 35.
 
 
 ### Misattributed Venues
