@@ -477,15 +477,14 @@ Check any pipeline change against these counts:
 - 251 records after dropping those without a valid title or link
 - 11 OpenAlex queries fail, 6 more return duplicate DOIs
 - **N = 234** analytic sample
-- Groups: `NONE` = 154, `FIX` = 31, `TRIAL` = 26, `PPT` = 23 (sharing total = 80)
+- Groups: `NONE` = 152, `FIX` = 33, `TRIAL` = 26, `PPT` = 23 (sharing total = 82)
 
 Articles that shared at more than one level are classified at the **finest** granularity
 available (fixation > trial > participant), so the groups never double-count.
 
 **The "6" above is not the full duplicate-DOI count - do not read it as "6 of 8 duplicates make
 the sample."** `duplicate_records_diagnostic.find_duplicate_doi_records()` finds 8 duplicate-DOI
-pairs across the full 525-record corpus (matching `prepare_data._SHARING_CORRECTIONS`'s 8 keys
-exactly), and **all 8** have their surviving copy in the N=234 sample, confirmed for both the
+pairs across the full 525-record corpus (the first 8 keys of `prepare_data._SHARING_CORRECTIONS`), and **all 8** have their surviving copy in the N=234 sample, confirmed for both the
 June 30 and the current snapshot. The exclusion cascade's own dedup step only catches 6 of them,
 because it runs *after* the topic/year/retraction filters: for 6 pairs both copies pass those
 filters and reach the dedup step, which drops one; for the other 2 pairs
@@ -494,11 +493,15 @@ its sibling having already failed topic/year/retraction for unrelated reasons - 
 never "sees" a duplicate there, even though the wider diagnostic correctly does.
 
 **Those 8 are only the pairs whose copies both resolved in OpenAlex; five more involve one of the 11 failed
-lookups** (marked †, ‡ and § in the README: ‡ the two whose sample copy has the wrong class, § the one with no copy in the sample). Four are in the sample through their other copy (`10.1167/jov.20.7.8`,
+lookups** (marked †, ‡ and § in the README: ‡ the two whose sample copy is coded NONE against FIXATION on the other copy, § the one with no copy in the sample). Four are in the sample through their other copy (`10.1167/jov.20.7.8`,
 `10.1037/xhp0000618`, `10.1167/18.13.11`, `10.1016/j.cognition.2021.104935`); `10.1167/17.12.8` is not, since
-its resolved copy is miscoded as not human research. By the author's decision nothing from the hand-recovered
-records enters the analysis, their sharing codes included, so `xhp0000618` and `18.13.11` are NONE although
-the unresolved copy records fixation-level data.
+its resolved copy is miscoded as not human research (and it cannot go into `_SHARING_CORRECTIONS`, whose guard raises
+on a DOI absent from the sample). The four are pinned in `_SHARING_CORRECTIONS` to FIXATION, checked against their OSF
+projects (`xhp0000618`: raw gaze plus preprocessed gaze files; `18.13.11`: fixation reports for all three experiments):
+two keep their class, and `xhp0000618` and `18.13.11` move from NONE to FIXATION. Nothing else from the hand-recovered
+records enters the analysis. `_correct_sharing_class` recomputes `is_sharing_data` after the corrections, since it is
+derived from the class (it was computed before them, which mattered only once a correction changed whether an article
+shares).
 
 **Both known data-integrity problems are written up in `data_store/README.md`, under "Data Integrity", and
 that is the reference copy.** It lists the 13 duplicate pairs one row each (both source rows, DOI, title,
@@ -510,8 +513,7 @@ Godwin et al.'s sheet, only a link, so the title fallback could not run either; 
 publisher blocked the URL and 2 got a 404 from OpenAlex (one DOI carries a trailing period that `DOI_PATTERN`
 captures, the other a `v1` version suffix). But Godwin et al. audited all 11 and found an OSF link for each:
 **10 of the 11 shared data** (8 FIXATION, 2 TRIAL) and the 11th shared materials, an experiment and a
-codebook but no data. Of the 9 that are genuine journal articles, 4 are already in the sample; adding the other 5 and merging the
-codes of the † pairs would give N = 239, sharing 86 and FIXATION 35. They are **not** recovered: the pipeline is unchanged and the README table
+codebook but no data. Of the 9 that are genuine journal articles, 4 are already in the sample; adding the other 5 would take N from 234 to 239, sharing from 82 to 86 and FIXATION from 33 to 35. They are **not** recovered: the pipeline is unchanged and the README table
 exists so the loss is visible. Two of the 11 need more than a corrected DOI, and neither should be added as
 it stands: `10.1037/xap0000235` is a correction notice whose codes belong to the underlying study
 `10.1037/xap0000155` (absent from the corpus), and `10.1101/2021.02.05.429946` is a bioRxiv preprint,

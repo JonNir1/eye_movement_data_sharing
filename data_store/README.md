@@ -42,11 +42,11 @@ Articles that shared at more than one granularity are classified at the **finest
 
 | `data_sharing_class` | Articles |
 |---|---|
-| `NONE` | 154 |
-| `FIXATION` | 31 |
+| `NONE` | 152 |
+| `FIXATION` | 33 |
 | `TRIAL` | 26 |
 | `PARTICIPANT` | 23 |
-| **Total sharing** | **80** |
+| **Total sharing** | **82** |
 
 ### Size and snapshot
 **234 rows x 81 columns.** Citation counts are a frozen OpenAlex snapshot, queried article by article in late
@@ -67,20 +67,21 @@ classes:
 1. **Unmarked, 8 pairs.** OpenAlex resolves both copies to the same DOI, which is why the exclusion cascade
    reports "duplicate DOIs". Five of the eight carry conflicting sharing codes (one copy recording a
    granularity, the other none), so a naive keep-first de-duplication would change an article's classification
-   depending on row order; `prepare_data._SHARING_CORRECTIONS` therefore pins the class for all eight by DOI.
+   depending on row order; `prepare_data._SHARING_CORRECTIONS` therefore pins the class for all eight by DOI (and, below, for the four † pairs).
    The cascade's own dedup step only sees six of them: for `10.1177/1747021820919351` and
    `10.3758/s13423-021-01920-1` one copy had already failed the topic, year or retraction filter, so the pair
    was never compared. My article states *6 articles* were duplicates for that reason.
 2. **† (4 pairs).** OpenAlex could not resolve the URL copy (see Incorrect Records), so the pair never
    collapsed and the match rests on its manually recovered DOI. The article is in the N = 234 sample through
-   the copy that has metadata, and keeps that copy's codes; the codes of the two copies are **not** merged.
-   For two of the four the codes agree, so nothing is lost. **‡** marks the two where they do not: the copy with
-   metadata is coded NONE, whereas the URL copy records fixation-level data (`10.1037/xhp0000618` and
-   `10.1167/18.13.11`; confirmed against their OSF projects).
+   the copy that has metadata, and `_SHARING_CORRECTIONS` pins its class, as for the unmarked pairs. For two of the
+   four the codes of the two copies agree, so the class is unchanged. **‡** marks the two where they do not: the copy
+   with metadata is coded NONE, whereas the URL copy records fixation-level data (`10.1037/xhp0000618` and
+   `10.1167/18.13.11`; confirmed against their OSF projects), so both are pinned to FIXATION.
 3. **§ (1 pair).** Also matched only through the recovered DOI, but neither copy is in the sample:
    `10.1167/17.12.8` is excluded because the copy with metadata is coded as not human research, whereas the
    URL copy codes it as an eligible human eye-tracking study with trial-level data, which is the correct one.
-   The article is excluded from analysis based on this mismatch.
+   The article is excluded from analysis based on this mismatch. It is not in `_SHARING_CORRECTIONS`, whose guard
+   raises on a DOI that is not in the sample.
 
 Row numbers are 0-based positions in the source sheet; add 2 for the Excel row number.
 
@@ -135,8 +136,8 @@ The loss is not neutral with respect to data sharing. Godwin et al. audited all 
 for every one: **ten shared eye-movement data** (eight at fixation level, two at trial level), and the
 eleventh shared materials, an experiment and a codebook but no data. Of the nine that are genuine journal
 articles (excluding the correction notice and the preprint), four are already in the sample. Adding the other
-five, and merging the codes of the † pairs, would take the sample from 234 to 239 articles, the sharing group
-from 80 to 86, and the fixation class from 31 to 35.
+five would take the sample from 234 to 239 articles, the sharing group from 82 to 86, and the fixation class
+from 33 to 35.
 
 
 ### Misattributed Venues
