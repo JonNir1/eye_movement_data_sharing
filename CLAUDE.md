@@ -131,13 +131,13 @@ Decisions already taken, each of which needs re-arguing before it is changed:
   beside the sharing predictor rather than downstream of it.
 
   Model 0 handles the within-venue
-  correlation in the variance (CR1, t on G - 1 df: 22 for the 23 venues, 19 for the sharers-only
+  correlation in the variance (CR1, t on G - 1 df: 21 for the 22 venues, 19 for the sharers-only
   granularity models), since a random intercept would also condition on venue. The mixed models
   (2 and 3, in nb 07 and nb 08) are fitted by REML, which gives less biased variance components (venue
-  variance, ICC, R^2) with only 23 venues; ML would only be needed to compare fixed-effects structures
+  variance, ICC, R^2) with only 22 venues; ML would only be needed to compare fixed-effects structures
   by AIC or likelihood ratio, which these notebooks do not do (nb 10's R fits are ML, because its
-  time-term comparison changes the fixed effects). Convergence, R^2 and
-  venue ICC are shown for each, and the sharing effect is compared across all four (AIC/BIC are
+  time-term comparison changes the fixed effects). Model 2 of nb 07 is fitted with `method="cg"`, because statsmodels' default optimizer
+  stalls short of the maximum on it and reports no convergence. Convergence, R^2 and venue ICC are shown for each, and the sharing effect is compared across all four (AIC/BIC are
   deliberately not used); nb 07 and nb 08 share `helpers.stats.model_diagnostics` and `sharing_effect`
   for this, `pairwise_contrasts` for the three granularity contrasts and `granularity_wald_test` for the omnibus test. The granularity
   comparison repeats the four models on the 80 sharers only (baseline PARTICIPANT), with the pairwise contrasts (two-sided, BH across
@@ -302,7 +302,7 @@ Decisions already taken, each of which needs re-arguing before it is changed:
   the estimate and the difference between them is **not** read as mechanism (see the nb 07 venue
   decision above for the full argument). In nb 08 the
   unadjusted one is Model 0: OLS with no venue term and standard errors clustered by venue (CR1, t on
-  G - 1 = 22 df, since there are only 23 venues). A venue-free model cannot absorb the within-venue
+  G - 1 = 21 df, since there are only 22 venues). A venue-free model cannot absorb the within-venue
   correlation (ICC about 0.08, about 10 articles per venue, design effect about 1.7) through a random
   effect, because a random intercept also conditions on venue and so is not venue-free.
 - **Superseded v1 analyses stay in the notebooks**, clearly marked as superseded, so the
@@ -331,9 +331,9 @@ rediscovered or lost. Nothing here is written yet.
 - **The venue mechanism, and the venue-free estimates.** Results report only Model 3, the most
   conservative specification, which keeps that section short and avoids specifying four models in
   the Methods. The venue-free estimates belong here instead, in a paragraph on what venue is doing:
-  `b = 0.14, p = 0.16` for citation counts (nb 07) and `b = 0.17, p = 0.19` for FWCI (nb 08), against
-  `0.04` and `0.07` once venue is adjusted for. Adjusting for venue cuts the estimate by roughly 70%
-  and 60% respectively, and both ends of that range are null.
+  `b = 0.14, p = 0.18` for citation counts (nb 07) and `b = 0.17, p = 0.21` for FWCI (nb 08), against
+  `0.03` and `0.06` once venue is adjusted for. Adjusting for venue cuts the estimate by roughly 75%
+  and 65% respectively, and both ends of that range are null.
 
   The paragraph's job is to lay out the two readings without picking one, since this corpus cannot
   settle the direction (see the nb 07 venue decision above). Either higher-impact journals *require*
@@ -346,15 +346,15 @@ rediscovered or lost. Nothing here is written yet.
   It is the one absolute benchmark in the paper, and the contrast between groups throws it away.
   Unadjusted, non-sharers sit *below* field average at a geometric mean of 0.827 (95% CI 0.703 to
   0.973, p = 0.022) and sharers sit *at* it, 1.047 (0.825 to 1.330, p = 0.70). Adjusted (Model 3
-  marginal means at covariate means) neither differs from 1: 0.870 (0.698 to 1.085, p = 0.22) and
-  0.930 (0.704 to 1.228, p = 0.61). That asymmetry is the same story the rest of the paper tells,
+  marginal means at covariate means) neither differs from 1: 0.879 (0.703 to 1.099, p = 0.26) and
+  0.937 (0.709 to 1.238, p = 0.65). That asymmetry is the same story the rest of the paper tells,
   with the apparent FWCI advantage being covariate structure rather than sharing. The code is the
   last cells of nb 08's sharing vs. non-sharing section (`field_average`): the unadjusted rows are
   one-sample *t*-tests of `log(Imputed FWCI)` against 0, the adjusted rows Wald tests (z) of Model
   3's prediction for each group with every covariate at its mean. All of these numbers were
   re-derived from a fresh run of that table. The table also carries a TOST within +-0.3 (a ratio of 0.74 to 1.35): sharers sit at the
-  field average within that margin unadjusted (p = 0.019), non-sharers only without the imputed zeros (p = 0.022), and neither
-  row is equivalent after adjustment (p = 0.076, 0.054), so "sits at the average" is not firmer than that.
+  field average within that margin unadjusted (p = 0.019), non-sharers only without the imputed zeros (p = 0.022), and after
+  adjustment only the sharing row is, and only just (p = 0.0495; non-sharers 0.067), so "sits at the average" is not firmer than that.
 
   Two caveats, both of which have to be stated if this is used. The five imputed FWCI zeros sit at
   log -2.3 to -3.0 against a median log-FWCI of -0.02 (about 0), so each is worth about three articles'
@@ -527,7 +527,11 @@ changing the text too.
   at analysis time, on already-loaded data, and deliberately never baked into the parquet cache.
 - **Transformations**: `log(citations + 1)`, `log(weeks)`, `log(n_authors)` (skew 1.39 → 0.14).
   Venue two-year mean citedness stays on its native scale; logging over-corrects it
-  (skew 0.38 → -0.97).
+  (skew 0.38 → -0.98).
+- **Venue attribution**: OpenAlex's primary location for `10.16910/jemr.10.1.5` is the PubMed repository,
+  so `prepare_data._VENUE_CORRECTIONS` reassigns it to *Journal of Eye Movement Research* and copies that
+  journal's name, ID and metrics from its other articles in the snapshot (22 venues; the raw CSV still says
+  PubMed). Check new snapshots for other repositories listed as venues.
 - **Journal impact** uses OpenAlex "two-year mean citedness" as a JIF proxy, since the
   official JIF is proprietary to Clarivate. OpenAlex serves no historical journal metrics,
   so these are *current* values, not values as of each article's publication — that caveat
@@ -537,7 +541,7 @@ changing the text too.
   accepted only when title similarity is high, first *and* last author match exactly, and
   the preprint year is at or before the publication year.
 - **Figure annotations** (nb 09): the sharing coefficient is `b` (unstandardized, on the log scale), not `beta`,
-  from Model 3, written `b=0.04, p=0.77` (leading zero, deliberately not APA). Both outcomes are plotted on
+  from Model 3, written `b=0.03, p=0.805` (leading zero, deliberately not APA). Both outcomes are plotted on
   the scale the models are fitted on, `log(1 + citations)` and `log(imputed FWCI)`, with tick labels in the
   original units; colors come from `CLASS_COLORS`. The one exception is the supplementary granularity
   figure, whose bars show raw means +/- SEM (citations through 2025, and FWCI with a line at 1, the field
@@ -557,33 +561,33 @@ If a refactor moves any of these, it is a regression until proven otherwise.
 - **FWCI**: sharing > non-sharing, one-sided Mann-Whitney p = 0.04, medians 1.20 vs 0.92.
   Effect is small (r_rb = 0.14, CLES = 0.57). The Mann-Whitney test ignores venue clustering, and the
   multivariable models on `log(imputed FWCI)` (nb 08) are all null: the sharing coefficient is
-  b = 0.172 (cluster-robust p = 0.19) with no venue term (Model 0), 0.092 (p = 0.54) with venue impact
-  (Model 1), 0.119 (p = 0.45) with a venue random intercept (Model 2), and 0.067 (p = 0.67) with both
+  b = 0.172 (cluster-robust p = 0.21) with no venue term (Model 0), 0.096 (p = 0.52) with venue impact
+  (Model 1), 0.107 (p = 0.49) with a venue random intercept (Model 2), and 0.064 (p = 0.68) with both
   (Model 3). Adjusting for venue about halves the estimate; that is consistent with venue as a
   mediator but equally with venue as a confounder, so it is reported as a bracket and not as a
   decomposition. The models explain little: marginal R^2 0.06 (Model 0) to 0.09 (Model 3), venue
   ICC about 0.08.
 - **Multivariable citation models (nb 07)**: the sharing coefficient is null in all four: b = 0.137
-  (cluster-robust p = 0.16) with no venue term (Model 0), then 0.075 (p = 0.55), 0.086 (p = 0.52) and
-  0.038 (p = 0.77) for Models 1-3, so adjusting for venue cuts the estimate by about 70%. In
-  Model 3, venue impact is significant (b = 0.180, p = 0.013) and log age dominates (b = 1.12,
+  (cluster-robust p = 0.18) with no venue term (Model 0), then 0.078 (p = 0.54), 0.071 (p = 0.59) and
+  0.032 (p = 0.81) for Models 1-3, so adjusting for venue cuts the estimate by about 75%. In
+  Model 3, venue impact is significant (b = 0.167, p = 0.020) and log age dominates (b = 1.11,
   p < 0.001). The univariate
   one-sided t-test on `log(1 + citations)` is also null (t = 0.40, p = 0.35, d = 0.06).
 - **Age-adjusted residuals** (v1, superseded, nb 07): sharers accrue ~17.8% more citations, but only marginally
   (t(232) = 1.38, p = 0.085, d = 0.19).
 - **Citation dynamics, main analysis (nb 10)**: Gaussian on `log(1 + citations)`, all four candidates
-  converged with the full random structure, none singular. AIC: `k + log(k)` 2370.5 (Akaike weight 0.99),
+  converged with the full random structure, none singular. AIC: `k + log(k)` 2370.6 (Akaike weight 0.99),
   `k + k^2` +10.8, `log(k)` +15.2, `k` +20.3: a clear winner, no near-ties. Likelihood-ratio tests of the
   shared term against linear `k`: `log_k_z` chi2 = 22.3 (p = 2e-6), `k_z^2` chi2 = 11.5 (p = 0.0007). With
-  random intercepts only the AICs are 2390.4, 2400.4, 2406.6 (`log(k)`) and 2406.1 (`k`) (the slope helps by
-  15.2 to 20.9 AIC). Winner `k + log(k)` (venue variance 0.024, article intercept 0.295, article slope on k_z
+  random intercepts only the AICs are 2390.4, 2400.4, 2406.7 (`log(k)`) and 2406.1 (`k`) (the slope helps by
+  15.2 to 20.9 AIC). Winner `k + log(k)` (venue variance 0.025, article intercept 0.294, article slope on k_z
   0.020 with intercept-slope correlation 0.30, residual 0.215): the `is_sharing_data:k_z` coefficient is
   b = -0.093 per SD of k (SE 0.040, 95% CI -0.171 to -0.016, p = 0.0197; likelihood-ratio test chi2 = 5.39,
   p = 0.020), which is b = -0.046 per year (SD of k = 2.03) or about -4.5% per year in the yearly citations
-  of `1 + citations`. Age (`log_weeks_since_pub`) is not significant (b = 0.14, p = 0.31), nor is the sharing
-  main effect at the mean k (b = 0.01, p = 0.91). Against the same model without the interaction, the
+  of `1 + citations`. Age (`log_weeks_since_pub`) is not significant (b = 0.14, p = 0.33), nor is the sharing
+  main effect at the mean k (b = 0.01, p = 0.93). Against the same model without the interaction, the
   winner wins on AIC by 3.4 (weight 0.84) but loses on BIC by 1.8 (weight 0.71): modest evidence either
-  way. Marginal R2 is 0.073 with the interaction and 0.074 without it (conditional R2 0.639 with it), so
+  way. Marginal R2 is 0.070 with the interaction and 0.071 without it (conditional R2 0.638 with it), so
   the interaction explains essentially no extra variance. Agreement across the candidates: all four negative and
   significant (`k + k^2` p = 0.026, `log(k)` p = 0.032, linear `k` b = -0.078 per SD, p = 0.0465). With
   random intercepts only all four are also significant (p = 0.002 to 0.008) and the SE is about 18% smaller
@@ -594,19 +598,18 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   `SHOW_OBSERVED_MEANS`; they are unadjusted, the curves are adjusted), back-transformed
   from `log(1 + y)` as `exp(prediction + variance / 2) - 1` with the model's total random variance (the
   lognormal correction; without it the curves are geometric means, about 1 citation too low). Over k = 1 to
-  9: sharing 3.2, 3.6, 3.6, 3.4, 3.1, 2.8, 2.6, 2.3, 2.1 and non-sharing 2.7, 3.2, 3.4, 3.4, 3.3, 3.2, 3.1,
-  3.0, 2.9. For the observed articles' own covariates the predicted mean over all article-years is 3.29
+  9: sharing 3.24, 3.60, 3.56, 3.37, 3.12, 2.85, 2.58, 2.32, 2.08 and non-sharing 2.72, 3.23, 3.40, 3.41,
+  3.35, 3.25, 3.14, 3.02, 2.90. For the observed articles' own covariates the predicted mean over all article-years is 3.31
   against an observed 3.34. On the geometric-mean scale the same curves are 2.3, 2.6, 2.5, 2.3, 2.1, 1.8,
   1.6, 1.3, 1.1 (sharing) and 1.9, 2.3, 2.4, 2.4, 2.3, 2.1, 2.0, 1.8, 1.6 (non-sharing).
 - **Citation dynamics, robustness (nb 10)**: same sign everywhere, and significant in every refit, but
   several only just. Offsets (|t|, against 2.35 for `+ 1`): `log(y + 0.5)` b = -0.116 (2.28, p = 0.024),
-  `+ 0.25` b = -0.138 (2.19, p = 0.030), `+ 0.1` b = -0.166 (2.05, p = 0.042), zeros dropped (N = 1117)
+  `+ 0.25` b = -0.138 (2.18, p = 0.030), `+ 0.1` b = -0.166 (2.05, p = 0.042), zeros dropped (N = 1117)
   b = -0.098 (1.98, p = 0.049). Without k = 9: b = -0.098 per SD (p = 0.016), the same as with it. Age
-  adjustment (winner refits): categorical publication year b = -0.092 (p = 0.022, AIC 2378.2), no age
-  predictor b = -0.093 (p = 0.020, AIC 2369.5), against -0.093 (p = 0.020, AIC 2370.5) with
-  `log_weeks_since_pub`: the interaction does not depend on the age term, and AIC does not favour either
+  adjustment (winner refits): categorical publication year b = -0.092 (p = 0.022, AIC 2378.3), no age
+  predictor b = -0.093 (p = 0.020, AIC 2369.5), against -0.093 (p = 0.020, AIC 2370.6) with `log_weeks_since_pub`: the interaction does not depend on the age term, and AIC does not favour either
   age term. Families (winner): raw-count Gaussian b = -0.41 citations per SD (SE 0.21, p = 0.048), Poisson
-  rate ratio 0.869 per SD (p = 0.022, AIC 5507.4, full structure). The negative binomial with theta fixed at
+  rate ratio 0.869 per SD (p = 0.022, AIC 5507.5, full structure). The negative binomial with theta fixed at
   its random-intercept estimate did **not** converge (or was singular) with the full structure and fell back
   to random intercepts (rate ratio 0.861, p = 0.0004, AIC 5550.7): that p is not comparable (its SE is 0.042
   against 0.062 for the Poisson, the understatement the random slope exists to remove), and its AIC is not
@@ -641,20 +644,21 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   FDR 0.0042, Wilcoxon p = 0.010); U.S. authorship is inconclusive (OR 0.80, 90% CI 0.51 to 1.27, TOST p = 0.045, FDR
   0.067); open access is inconclusive: equivalence cannot be established (OR 2.32, 90% CI 1.08 to 4.52, p = 0.59, smallest bound 4.5).
   *nb 07:* the unadjusted difference is 0.051 (90% CI -0.16 to 0.26), equivalent within +-0.3 (p = 0.026), one-sided JZS BF01 = 4.7. The
-  sharing coefficient, +-0.3: Model 0 [-0.026, 0.299] p = 0.0495 equivalent (knife-edge), Model 1 [-0.135, 0.285] p = 0.039
-  equivalent, Model 2 [-0.133, 0.305] p = 0.054 inconclusive, Model 3 [-0.178, 0.254] p = 0.023 equivalent; BF01 1.27, 2.21, 2.07, 2.41
-  (anecdotal), 0.88 to 1.48 at SD 0.15 and 2.3 to 4.5 at SD 0.6; granularity omnibus `lmBF` BF01 = 4.2 (error 0.9%). *nb 08:* the FWCI
-  sharing coefficient is inconclusive in all four models (90% upper limits 0.39, 0.34, 0.37, 0.32; TOST p 0.16, 0.084, 0.12, 0.065), BF01
-  1.18, 1.92, 1.73, 2.03 (0.9 to 1.3 at SD 0.15, 2.0 to 3.7 at SD 0.6); the Mann-Whitney's one-sided JZS BF10 = 1.01 (0.76 and 0.56 at
+  sharing coefficient, +-0.3: Model 0 [-0.032, 0.306] p = 0.056 inconclusive (knife-edge), Model 1 [-0.131, 0.288] p = 0.041
+  equivalent, Model 2 [-0.148, 0.291] p = 0.043 equivalent, Model 3 [-0.184, 0.249] p = 0.021 equivalent; BF01 1.32, 2.18, 2.18, 2.43
+  (anecdotal), 0.92 to 1.49 at SD 0.15 and 2.4 to 4.5 at SD 0.6; granularity omnibus `lmBF` BF01 = 4.2 (error 0.9%). *nb 08:* the FWCI
+  sharing coefficient is inconclusive in all four models (90% upper limits 0.40, 0.34, 0.36, 0.32; TOST p 0.17, 0.089, 0.11, 0.063), BF01
+  1.21, 1.89, 1.80, 2.04 (0.9 to 1.3 at SD 0.15, 2.1 to 3.7 at SD 0.6); the Mann-Whitney's one-sided JZS BF10 = 1.01 (0.76 and 0.56 at
   the wider scales; the *t*-test on the log scale has one-sided p = 0.050), i.e. **no evidence either way, not "weak support"**; against
   the field average (+-0.3): sharing articles are equivalent unadjusted (p = 0.019), non-sharing ones only without the imputed zeros
-  (p = 0.022), every other row, including all nine class rows, is inconclusive; granularity omnibus BF01 = 2.0 (error 2.9%). *nb 10:* at
-  the average time since publication the groups are equivalent within +-0.3 (0.010, 90% CI -0.14 to 0.16, p = 0.001); say it that way
+  (p = 0.022), sharing articles also after adjustment (p = 0.0495, knife-edge), every other row, including all
+  nine class rows, is inconclusive; granularity omnibus BF01 = 2.0 (error 2.9%). *nb 10:* at
+  the average time since publication the groups are equivalent within +-0.3 (0.009, 90% CI -0.15 to 0.16, p = 0.001); say it that way
   ("no difference at the average year, while the trajectories diverge"), also in the Figure 3 caption, not as "no effect of sharing". *nb 99:* citations, Model 0
-  equivalent with the venue clustering (p = 0.0495) but not with the last-author (0.103) or two-way (0.061) clustering; ML Model 3
-  equivalent with the venue (0.022) and venue + last-author (0.032) intercepts, inconclusive with the last author alone (0.0504); every
-  FWCI row is inconclusive (0.064 to 0.16). Reading: for citation counts the data exclude effects beyond about 35%, but favour exactly no
-  effect only anecdotally; for FWCI they cannot exclude an advantage of up to about 38% (Model 3) to 48% (Model 0).
+  is inconclusive with the venue (p = 0.056), last-author (0.103) and two-way (0.068) clustering; ML Model 3 is
+  equivalent with the venue (0.021) and venue + last-author (0.030) intercepts, inconclusive with the last author alone (0.054); every
+  FWCI row is inconclusive (0.063 to 0.21). Reading: for citation counts the data exclude effects beyond about 35%, but favour exactly no
+  effect only anecdotally; for FWCI they cannot exclude an advantage of up to about 37% (Model 3) to 49% (Model 0).
 - **No early citation advantage survives adjustment (nb 12)**. Whether any of this reaches the manuscript is **still
   open**: it was not in the analysis plan and both results are null, so the current intention is one Discussion sentence
   beside the Colavizza citation (the two adjusted estimates with their intervals, pointing at the repository), not a
@@ -664,14 +668,14 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   the calendar year is the floor, and year 0 is then a partial year of varying length), so the section asks the two questions
   the result raises rather than chasing the number. **Year 1:** unadjusted Mann-Whitney one-sided p = 0.003 (two-sided
   0.006, rank-biserial 0.21, CLES 0.61, means 3.65 vs 2.42, medians both 2.0, so much of it is the upper tail); adjusted
-  (nb 10's winner, the gap at k = 1) b = 0.131 on log(1 + y), 95% CI -0.059 to 0.321, ratio 1.14, p = 0.18, and equivalent
-  within +-0.3 (TOST p = 0.040), i.e. an advantage beyond about 35% is excluded. On the count scale the same contrast is
-  3.22 vs 2.70 citations, ratio 1.19 (the two ratios differ because one compares geometric means of 1 + y and the other
+  (nb 10's winner, the gap at k = 1) b = 0.129 on log(1 + y), 95% CI -0.061 to 0.319, ratio 1.14, p = 0.18, and equivalent
+  within +-0.3 (TOST p = 0.039), i.e. an advantage beyond about 35% is excluded. On the count scale the same contrast is
+  3.24 vs 2.72 citations, ratio 1.19 (the two ratios differ because one compares geometric means of 1 + y and the other
   back-transformed means). **Years 1 to 3 cumulative:** unadjusted p = 0.019 (two-sided 0.039, CLES 0.58, means 12.0 vs
-  9.2); adjusted 10.36 vs 9.29 predicted citations, difference +1.07 (95% CI -1.29 to +3.42, ratio 1.115, p = 0.37, a
+  9.2); adjusted 10.40 vs 9.35 predicted citations, difference +1.05 (95% CI -1.31 to +3.41, ratio 1.112, p = 0.38, a
   delta-method SE with the variance components held fixed, so slightly optimistic). Pooling the three years dilutes rather
-  than strengthens, which is the significant sharing-by-time interaction restated. The predicted non-sharing total (9.29)
-  sits on the observed mean (9.21), so the back-transform is calibrated; the sharing one (10.36 against an observed 12.03)
+  than strengthens, which is the significant sharing-by-time interaction restated. The predicted non-sharing total (9.35)
+  sits on the observed mean (9.21), so the back-transform is calibrated; the sharing one (10.40 against an observed 12.03)
   is the adjustment. Colavizza's 25% falls inside both adjusted intervals, so these data neither reproduce nor exclude it.
 - **Covariate comparison**: sharers publish in higher-impact venues, are 4.30x more likely
   to have a preprint, and are more recent. Author count does not differ and is equivalent within +-0.5 SD;

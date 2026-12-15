@@ -55,8 +55,8 @@ to 1 September 2026). Citation counts move over time, so any number you compute 
 against OpenAlex today. That is why the snapshot is frozen rather than re-fetched.
 
 ## Data Integrity
-Two known problems in the data, recorded here so that anyone reusing the corpus can see what was
-removed and what was lost.
+Three known problems in the data, recorded here so that anyone reusing the corpus can see what was
+removed, lost or corrected.
 
 ### Duplicate Records
 Eight articles appear **twice** in Godwin et al.'s spreadsheet, once keyed by a bare DOI with a title, and
@@ -122,6 +122,14 @@ journal articles, i.e. excluding the correction notice and the preprint, would t
 243 articles, the sharing group from 80 to 88, and the fixation class from 31 to 37.
 
 
+### Misattributed Venues
+OpenAlex's primary location for one article, `10.16910/jemr.10.1.5`, is the PubMed repository rather than
+its journal, *Journal of Eye Movement Research*. `prepare_data._VENUE_CORRECTIONS` reassigns it, copying
+`VenueName`, `VenueID`, `Venue2yrMeanCitedness`, `VenueHIndex` and `VenueI10Index` from the journal's other
+articles in the same snapshot. The frozen `Godwin_2025_metadata.csv` still records PubMed; the derived
+`*.parquet` frames carry the correction.
+
+
 ## Where each column comes from
 Three naming conventions, each marking a different origin:
 
@@ -162,7 +170,7 @@ search attempts). These are the ones most analyses need.
 | `IsOpenAccess`                                         | OpenAlex            | bool           | OpenAlex's `is_oa`: true if **any** free-to-read version exists, including a repository copy                                         |
 | `HasPreprint`                                          | OpenAlex + CrossRef | bool           | A matched preprint, found by a three-stage search (OpenAlex, CrossRef, repository). 47 articles (20.1%)                              |
 | `PreprintSources`                                      | OpenAlex + CrossRef | str            | Which stage found the preprint, and where                                                                                            |
-| `VenueName` / `VenueID`                                | OpenAlex            | str            | Journal, 23 distinct venues                                                                                                          |
+| `VenueName` / `VenueID`                                | OpenAlex            | str            | Journal, 22 distinct venues |
 | `Venue2yrMeanCitedness`                                | OpenAlex            | float          | Two-year mean citedness, used as a journal-impact proxy. **A current value, not the value at publication**                           |
 | `VenueHIndex` / `VenueI10Index`                        | OpenAlex            | float          | Other journal-level indicators                                                                                                       |
 | `Topics`                                               | OpenAlex            | str            | OpenAlex topic IDs with scores, as a stringified dict                                                                                |
