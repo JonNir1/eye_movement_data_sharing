@@ -74,13 +74,13 @@ classes:
 2. **† (4 pairs).** OpenAlex could not resolve the URL copy (see Incorrect Records), so the pair never
    collapsed and the match rests on its manually recovered DOI. The article is in the N = 234 sample through
    the copy that has metadata, and keeps that copy's codes; the codes of the two copies are **not** merged.
-   For two of the four the codes agree, so nothing is lost. **‡** marks the two where they do not:
-   `10.1037/xhp0000618` and `10.1167/18.13.11` are analysed as not sharing, although their URL copies record
-   fixation-level data, so their class in the sample is wrong.
+   For two of the four the codes agree, so nothing is lost. **‡** marks the two where they do not: the copy with
+   metadata is coded NONE, whereas the URL copy records fixation-level data (`10.1037/xhp0000618` and
+   `10.1167/18.13.11`; confirmed against their OSF projects).
 3. **§ (1 pair).** Also matched only through the recovered DOI, but neither copy is in the sample:
    `10.1167/17.12.8` is excluded because the copy with metadata is coded as not human research, whereas the
    URL copy codes it as an eligible human eye-tracking study with trial-level data, which is the correct one.
-   The article is wrongly excluded.
+   The article is excluded from analysis based on this mismatch.
 
 Row numbers are 0-based positions in the source sheet; add 2 for the Excel row number.
 
