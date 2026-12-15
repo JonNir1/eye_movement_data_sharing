@@ -108,6 +108,7 @@ def _correct_sharing_class(df: pd.DataFrame) -> pd.DataFrame:
     new_df = df.copy()      # avoid SettingWithCopy warnings
     new_df["data_sharing_class"] = hand_picked_class.fillna(df["data_sharing_class"])
     new_df["is_sharing_data"] = new_df["data_sharing_class"] != "NONE"
+    new_df["is_sharing_anything"] = df["is_sharing_anything"] | new_df["is_sharing_data"]
     return new_df
 
 

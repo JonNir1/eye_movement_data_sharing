@@ -546,7 +546,9 @@ class TestSharingCorrection:
         merged = pd.DataFrame({
             "DOI": ["https://doi.org/10.1234/A", "https://doi.org/10.1234/b"],
             "data_sharing_class": ["NONE", "NONE"], "is_sharing_data": [False, False],
+            "is_sharing_anything": [False, True],
         })
         result = prepare_data._correct_sharing_class(merged)
         assert result["data_sharing_class"].tolist() == ["FIXATION", "NONE"]
         assert result["is_sharing_data"].tolist() == [True, False]
+        assert result["is_sharing_anything"].tolist() == [True, True]      # the second shared materials only
