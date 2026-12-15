@@ -536,3 +536,17 @@ class TestVenueCorrection:
         assert result.loc[1, columns].tolist() == result.loc[0, columns].tolist()
         assert merged.loc[1, "VenueName"] == "Repository"
 
+
+class TestSharingCorrection:
+    def test_reclassifying_a_nonsharing_article_also_flags_it_as_sharing(self, monkeypatch):
+        dataset._prepare_analytical_dataset()      # puts `data/` on the path
+        import prepare_data
+
+        monkeypatch.setattr(prepare_data, "_SHARING_CORRECTIONS", {"10.1234/a": "FIXATION"})
+        merged = pd.DataFrame({
+            "DOI": ["https://doi.org/10.1234/A", "https://doi.org/10.1234/b"],
+            "data_sharing_class": ["NONE", "NONE"], "is_sharing_data": [False, False],
+        })
+        result = prepare_data._correct_sharing_class(merged)
+        assert result["data_sharing_class"].tolist() == ["FIXATION", "NONE"]
+        assert result["is_sharing_data"].tolist() == [True, False]
