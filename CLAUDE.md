@@ -146,12 +146,14 @@ Decisions already taken, each of which needs re-arguing before it is changed:
   **The granularity analyses report Model 1, not Model 3.** The 82 sharers span 20 venues of which 9
   contribute a single article, which is too thin to estimate between-venue variance: a singleton
   venue carries no information toward separating venue variance from residual. The fit shows it:
-  neither mixed model converges in nb 07 (Models 2 and 3, venue ICC 0.17, with undefined standard errors
-  for some coefficients of Model 2), and Model 3 does not in nb 08 (ICC 0.18). Calling that a
-  mixed-effects model overstates what was fitted. One rule for both notebooks, so the two
+  the venue variance is small (ICC 0.04 and 0.03 in nb 07, 0.04 and 0.01 in nb 08 for Models 2 and 3). Calling that a
+  mixed-effects model overstates what was fitted. The four granularity mixed models are fitted with `method="cg"`
+  (as is the main Model 2), because statsmodels' default optimizer stalls on the 82 sharers (it stops at a
+  log-likelihood 0.8 below the optimum with a venue variance of 0.135 against 0.026, and reports no
+  convergence); `cg` agrees with lme4 to the digits printed. One rule for both notebooks, so the two
   granularity analyses match each other; it does break the match with the main analyses, which
   report Model 3, so the Methods or the table note needs a sentence saying why. Nothing hinges on
-  it: the omnibus is null under every specification (nb 07 Wald p = 0.26 to 0.56, nb 08 p = 0.10 to 0.24).
+  it: the omnibus is null under every specification (nb 07 Wald p = 0.26 to 0.46, nb 08 p = 0.10 to 0.24).
 
   **All three pairwise contrasts are examined, and the omnibus is what gets reported.** With
   PARTICIPANT as baseline the model gives only FIXATION and TRIAL against it, which hides the
@@ -632,11 +634,10 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   84 by Year 7, with only 19 sharers left.
 - **Granularity never matters**: null for FWCI (H = 3.73, p = 0.15), for residuals
   (H = 2.00, p = 0.37; v1, as published with 80 sharers), in every post-publication year (v1, likewise), in the
-  nb 07 multivariable models (omnibus Wald p = 0.26, 0.32, 0.56, 0.42 for Models 0-3), and in the nb 08 FWCI
-  models on the 82 sharers (omnibus Wald p = 0.24, 0.097, 0.19, 0.13 for Models 0-3). On the 82 sharers the
-  mixed granularity models are unreliable: in nb 07 neither Model 2 nor Model 3 converges (venue ICC 0.17, and
-  some standard errors of Model 2 are undefined), and in nb 08 Model 3 does not (ICC 0.18), which is why the
-  granularity analyses report Model 1.
+  nb 07 multivariable models (omnibus Wald p = 0.26, 0.32, 0.46, 0.37 for Models 0-3), and in the nb 08 FWCI
+  models on the 82 sharers (omnibus Wald p = 0.24, 0.097, 0.19, 0.11 for Models 0-3). In both notebooks the venue
+  variance of the mixed granularity models is small (ICC 0.03 to 0.04 in nb 07; 0.04 and 0.01 in nb 08), so they are
+  effectively Model 1.
 - **Granularity does not matter for the citation dynamics either (nb 11)**: all three rungs are usable and
   agree. The class-by-time omnibus (2 df) is null with `(1 + k_z | article)` (primary; Wald chi2 = 2.29,
   p = 0.32; likelihood-ratio chi2 = 2.28, p = 0.32; R2 marginal 0.088, conditional 0.654; article intercept
