@@ -518,3 +518,21 @@ class TestFwciWithZerosImputedValidation:
         )
         with pytest.raises(ValueError, match="non-zero"):
             fwci_with_zeros_imputed(combined)
+
+
+class TestVenueCorrection:
+    def test_corrected_article_takes_the_journals_fields(self, monkeypatch):
+        dataset._prepare_analytical_dataset()      # puts `data/` on the path
+        import prepare_data
+
+        monkeypatch.setattr(prepare_data, "_VENUE_CORRECTIONS", {"10.1234/wrong": "S1"})
+        merged = pd.DataFrame({
+            "DOI": ["https://doi.org/10.1234/right", "https://doi.org/10.1234/WRONG"],
+            "VenueID": ["S1", "S9"], "VenueName": ["Journal", "Repository"],
+            "Venue2yrMeanCitedness": [1.6, 0.6], "VenueHIndex": [50, 900], "VenueI10Index": [280, 9000],
+        })
+        result = prepare_data._correct_venue(merged)
+        columns = prepare_data._VENUE_COLUMNS
+        assert result.loc[1, columns].tolist() == result.loc[0, columns].tolist()
+        assert merged.loc[1, "VenueName"] == "Repository"
+
