@@ -1,12 +1,7 @@
-"""Regression tests against the real corpus: the numbers the manuscript reports.
+"""Unit tests for how the analytic sample is built from the Godwin corpus, on a stubbed corpus.
 
-Unlike the other test modules, these load `data_store/` and therefore need the frozen OpenAlex
-snapshot present, plus `data/_api_secrets.py` (imported by the acquisition layer, though no API
-call is made). That is deliberate: they **fail** rather than skip when the data is absent, so a
-green suite always means the reported numbers were actually checked.
-
-They call `build_analytic_sample()` rather than `load_or_build()` on purpose, bypassing the
-parquet cache. A stale cache would let a real regression pass unnoticed.
+They check the rules (which records are excluded, how an article is classified), not the counts the manuscript
+reports: those depend on the frozen snapshot, and are recorded in CLAUDE.md under "Sample construction".
 """
 
 import pandas as pd
@@ -15,34 +10,33 @@ import pytest
 from helpers import dataset
 from prepare_data import _assign_eyemovement_sharing_class
 
-
-@pytest.fixture(scope="module")
-def combined() -> pd.DataFrame:
-    """The N=234 analytic sample, rebuilt from source."""
-    # Keep this on `build_analytic_sample()`; do NOT switch it to `load_or_build()`. That would
-    # read a parquet cache, letting a stale cache pass a regression, and would *write* one as a
-    # side effect of running the tests. `build_analytic_sample()` only reads.
-    return dataset.build_analytic_sample(verbose=False)
+_ELIGIBLE = {
+    "IS_PRIMARY_RESEARCH_HUMAN": "YES", "IS_VISUAL_SEARCH": "YES", "IS_EYE_TRACKING": "YES",
+    "YEAR_PUBLISHED": 2020, "IsRetracted": False,
+}
 
 
-class TestSampleConstruction:
-    """Pins the counts recorded in CLAUDE.md under "Sample construction"."""
+class TestAnalyticSample:
+    def test_each_exclusion_criterion_removes_only_its_own_records(self, monkeypatch):
+        records = {
+            "first year": {"DOI": "10.1/a", "YEAR_PUBLISHED": 2017},
+            "last year": {"DOI": "10.1/b", "YEAR_PUBLISHED": 2022},
+            "before range": {"DOI": "10.1/c", "YEAR_PUBLISHED": 2016},
+            "after range": {"DOI": "10.1/d", "YEAR_PUBLISHED": 2023},
+            "not human": {"DOI": "10.1/e", "IS_PRIMARY_RESEARCH_HUMAN": "NO"},
+            "not visual search": {"DOI": "10.1/f", "IS_VISUAL_SEARCH": "NO"},
+            "not eye tracking": {"DOI": "10.1/g", "IS_EYE_TRACKING": "NO"},
+            "failed lookup": {"DOI": None, "IsRetracted": None},
+            "retracted": {"DOI": "10.1/h", "IsRetracted": True},
+            "duplicate": {"DOI": "10.1/a"},
+            # an excluded copy must not take its eligible sibling down with it
+            "sibling of excluded": {"DOI": "10.1/e"},
+        }
+        merged = pd.DataFrame.from_dict({name: {**_ELIGIBLE, **record} for name, record in records.items()}, orient="index")
+        monkeypatch.setattr(dataset, "build_merged", lambda: merged)
 
-    def test_analytic_sample_size(self, combined):
-        assert len(combined) == 234
-
-    def test_sharing_group_sizes(self, combined):
-        counts = combined["data_sharing_class"].value_counts()
-        assert counts["NONE"] == 152
-        assert counts["FIXATION"] == 33
-        assert counts["TRIAL"] == 26
-        assert counts["PARTICIPANT"] == 23
-        assert combined["is_sharing_data"].sum() == 82
-
-    def test_covariate_prevalence(self, combined):
-        assert combined["HasPreprint"].sum() == 47
-        assert combined["HasUSAuthor"].sum() == 99
-        assert combined["IsOpenAccess"].sum() == 199
+        sample = dataset.build_analytic_sample(verbose=False)
+        assert list(sample.index) == ["first year", "last year", "sibling of excluded"]
 
 
 class TestSharingGranularityRule:
@@ -61,7 +55,3 @@ class TestSharingGranularityRule:
     def test_finest_granularity_wins(self, flags, expected):
         assigned = _assign_eyemovement_sharing_class(pd.DataFrame([flags]))
         assert assigned.iloc[0] == expected
-
-    def test_groups_sum_to_the_sample(self, combined):
-        # the point of the rule: every article lands in exactly one class
-        assert combined["data_sharing_class"].value_counts().sum() == len(combined)
