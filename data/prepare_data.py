@@ -16,6 +16,11 @@ _SHARING_CORRECTIONS = {
     "10.3758/s13414-021-02336-8": "TRIAL",
     "10.3758/s13423-021-01920-1": "TRIAL",
     "10.3758/s13423-021-01944-7": "PARTICIPANT",
+    # four more pairs, one copy of which could not be resolved in OpenAlex; the classes were verified against the OSF projects
+    "10.1167/jov.20.7.8": "FIXATION",
+    "10.1016/j.cognition.2021.104935": "FIXATION",
+    "10.1167/18.13.11": "FIXATION",
+    "10.1037/xhp0000618": "FIXATION",
 }
 
 _VENUE_CORRECTIONS = {
@@ -102,6 +107,7 @@ def _correct_sharing_class(df: pd.DataFrame) -> pd.DataFrame:
     # apply the re-classification:
     new_df = df.copy()      # avoid SettingWithCopy warnings
     new_df["data_sharing_class"] = hand_picked_class.fillna(df["data_sharing_class"])
+    new_df["is_sharing_data"] = new_df["data_sharing_class"] != "NONE"
     return new_df
 
 

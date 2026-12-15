@@ -42,11 +42,11 @@ Articles that shared at more than one granularity are classified at the **finest
 
 | `data_sharing_class` | Articles |
 |---|---|
-| `NONE` | 154 |
-| `FIXATION` | 31 |
+| `NONE` | 152 |
+| `FIXATION` | 33 |
 | `TRIAL` | 26 |
 | `PARTICIPANT` | 23 |
-| **Total sharing** | **80** |
+| **Total sharing** | **82** |
 
 ### Size and snapshot
 **234 rows x 81 columns.** Citation counts are a frozen OpenAlex snapshot, queried article by article in late
@@ -61,42 +61,45 @@ removed, lost or corrected.
 ### Duplicate Records
 Thirteen articles appear **twice** in Godwin et al.'s spreadsheet, typically once keyed by a bare DOI with a
 title, and once by a publisher URL with the title missing. Because both the link and the title differ between
-the two copies, de-duplicating on `(PAPER_LINK, PAPER_TITLE)` does not catch them. Eight pairs collapse once
-OpenAlex resolves both forms to the same DOI, which is why the exclusion cascade reports them as "duplicate
-DOIs". The other five, marked † below, never collapsed: OpenAlex could not resolve the URL copy (see
-Incorrect Records), so the match rests on its manually recovered DOI.
+the two copies, de-duplicating on `(PAPER_LINK, PAPER_TITLE)` does not catch them. The pairs fall into three
+classes:
 
-**Five of the eight unmarked pairs carry conflicting sharing codes**, one copy recording a granularity and the other
-recording none. A naive keep-first de-duplication would therefore change an article's classification
-depending on row order, so `prepare_data._SHARING_CORRECTIONS` pins the class for all eight by DOI.
-
-The codes of the † pairs are **not** merged: each of those articles keeps the codes of the copy that has
-metadata. As a result, `10.1037/xhp0000618` and `10.1167/18.13.11` are analysed as not sharing, although
-their URL copies record fixation- and trial-level data. `10.1167/17.12.8` is not in the sample at all: the
-copy with metadata is coded as not human research, but the URL copy, which codes it as an eligible human
-eye-tracking study with trial-level data, is the correct one.
+1. **Unmarked, 8 pairs.** OpenAlex resolves both copies to the same DOI, which is why the exclusion cascade
+   reports "duplicate DOIs". Five of the eight carry conflicting sharing codes (one copy recording a
+   granularity, the other none), so a naive keep-first de-duplication would change an article's classification
+   depending on row order; `prepare_data._SHARING_CORRECTIONS` therefore pins the class for all eight by DOI (and, below, for the four † pairs).
+   The cascade's own dedup step only sees six of them: for `10.1177/1747021820919351` and
+   `10.3758/s13423-021-01920-1` one copy had already failed the topic, year or retraction filter, so the pair
+   was never compared. My article states *6 articles* were duplicates for that reason.
+2. **† (4 pairs).** OpenAlex could not resolve the URL copy (see Incorrect Records), so the pair never
+   collapsed and the match rests on its manually recovered DOI. The article is in the N = 234 sample through
+   the copy that has metadata, and `_SHARING_CORRECTIONS` pins its class, as for the unmarked pairs. For two of the
+   four the codes of the two copies agree, so the class is unchanged. **‡** marks the two where they do not: the copy
+   with metadata is coded NONE, whereas the URL copy records fixation-level data (`10.1037/xhp0000618` and
+   `10.1167/18.13.11`; confirmed against their OSF projects), so both are pinned to FIXATION.
+3. **§ (1 pair).** Also matched only through the recovered DOI, but neither copy is in the sample:
+   `10.1167/17.12.8` is excluded because the copy with metadata is coded as not human research, whereas the
+   URL copy codes it as an eligible human eye-tracking study with trial-level data, which is the correct one.
+   The article is excluded from analysis based on this mismatch. It is not in `_SHARING_CORRECTIONS`, whose guard
+   raises on a DOI that is not in the sample.
 
 Row numbers are 0-based positions in the source sheet; add 2 for the Excel row number.
 
 | Kept Row | Duplicate Row | DOI                             | Title                                                                                                                                           | Authors                                                              | Sharing codes             |
 |----------|---------------|---------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|---------------------------|
-| 0 †      | 1             | 10.1167/jov.20.7.8              | How spatial frequencies and color drive object search in real-world scenes: A new eye-movement corpus                                           | Cajar, A; Engbert, R; Laubrock, J                                    | FIXATION / FIXATION       |
 | 10       | 86            | 10.3758/s13414-018-1579-7       | Lack of free choice reveals the cost of multiple-target search within and across feature dimensions                                             | Ort, E; Fahrenfort, JJ; Olivers, CNL                                 | FIXATION / FIXATION       |
 | 21       | 82            | 10.3758/s13423-021-01944-7      | Understanding the collinear masking effect in visual search through eye tracking                                                                | Hsiao, JH; Chan, AB; An, J; Yeh, S; Jingling, L                      | PARTICIPANT / PARTICIPANT |
-| 53 †     | 101           | 10.1016/j.cognition.2021.104935 | The selection balance: Contrasting value, proximity and priming in a multitarget foraging task                                                  | Tagu, J; Kristjánsson, Á                                             | FIXATION / FIXATION       |
 | 75       | 84            | 10.1038/s41598-018-37548-w      | Searchers adjust their eye-movement dynamics to target characteristics in natural scenes                                                        | Rothkegel, LOM; Schütt, HH; Trukenbrod, HA; Wichmann, FA; Engbert, R | FIXATION / FIXATION       |
 | 83       | 109           | 10.3758/s13414-017-1328-3       | Comparing visual search and eye movements in bilinguals and monolinguals                                                                        | Ratiu, I; Hout, MC; Walenchok, SC; Azuma, T; Goldinger, SD           | FIXATION / NONE           |
 | 88       | 216           | 10.3758/s13414-017-1354-1       | Categorical templates are more useful when features are consistent: Evidence from eye movements during search for societally important vehicles | Hout, MC; Robbins, A; Godwin, HJ; Fitzsimmons, G; Scarince, C        | FIXATION / NONE           |
 | 98       | 358           | 10.1177/1747021820919351        | Dynamics of attentional and oculomotor orienting in visual foraging tasks                                                                       | Tagu, J; Kristjánsson, Á                                             | FIXATION / NONE           |
 | 99       | 295           | 10.3758/s13423-021-01920-1      | Eye-movements reveal semantic interference effects during the encoding of naturalistic scenes in long-term memory                               | Mikhailova, A; Raposo, A; Della Sala, S; Coco, MI                    | TRIAL / NONE              |
 | 104      | 217           | 10.3758/s13414-021-02336-8      | Comparing imagery and perception: Using eye movements to dissociate mechanisms in search                                                        | Cochrane, BA; Wang, C; Pratt, J; Milliken, B; Sun, H                 | TRIAL / NONE              |
-| 107 †    | 94            | 10.1167/18.13.11                | Anchoring visual search in scenes: Assessing the role of anchor objects on eye movements during visual search                                   | Boettcher, SEP; Draschkow, D; Dienhart, E; Vo, MLH                   | NONE / FIXATION           |
-| 127 †    | 91            | 10.1037/xhp0000618              | Expectations and Perceptual Priming in a Visual Search Task: Evidence From Eye Movements and Behavior                                           | Shurygina, O; Kristjansson, A; Tudge, L; Chetverikov, A              | NONE / FIXATION           |
-| 379 †    | 79            | 10.1167/17.12.8                 | To search or to like: Mapping fixations to differentiate two forms of incidental scene memory                                                   | Choe, KW; Kardan, O; Kotabe, HP; Henderson, JM; Berman, MG           | NONE / TRIAL              |
-
-All eight unmarked surviving copies are in the N = 234 sample, as are four of the five † articles. My article
-states *6 articles* were duplicates: two of the eight unmarked pairs had one copy already filtered out based
-on year or topic, and the † pairs are invisible to the exclusion cascade.
+| 0 †      | 1             | 10.1167/jov.20.7.8              | How spatial frequencies and color drive object search in real-world scenes: A new eye-movement corpus                                           | Cajar, A; Engbert, R; Laubrock, J                                    | FIXATION / FIXATION       |
+| 53 †     | 101           | 10.1016/j.cognition.2021.104935 | The selection balance: Contrasting value, proximity and priming in a multitarget foraging task                                                  | Tagu, J; Kristjánsson, Á                                             | FIXATION / FIXATION       |
+| 107 †‡   | 94            | 10.1167/18.13.11                | Anchoring visual search in scenes: Assessing the role of anchor objects on eye movements during visual search                                   | Boettcher, SEP; Draschkow, D; Dienhart, E; Vo, MLH                   | NONE / FIXATION           |
+| 127 †‡   | 91            | 10.1037/xhp0000618              | Expectations and Perceptual Priming in a Visual Search Task: Evidence From Eye Movements and Behavior                                           | Shurygina, O; Kristjansson, A; Tudge, L; Chetverikov, A              | NONE / FIXATION           |
+| 379 §    | 79            | 10.1167/17.12.8                 | To search or to like: Mapping fixations to differentiate two forms of incidental scene memory                                                   | Choe, KW; Kardan, O; Kotabe, HP; Henderson, JM; Berman, MG           | NONE / TRIAL              |
 
 ### Incorrect Records
 Eleven records passed the topic and year filters but could not be matched to OpenAlex automatically, because Godwin
@@ -133,8 +136,8 @@ The loss is not neutral with respect to data sharing. Godwin et al. audited all 
 for every one: **ten shared eye-movement data** (eight at fixation level, two at trial level), and the
 eleventh shared materials, an experiment and a codebook but no data. Of the nine that are genuine journal
 articles (excluding the correction notice and the preprint), four are already in the sample. Adding the other
-five, and merging the codes of the † pairs, would take the sample from 234 to 239 articles, the sharing group
-from 80 to 86, and the fixation class from 31 to 35.
+five would take the sample from 234 to 239 articles, the sharing group from 82 to 86, and the fixation class
+from 33 to 35.
 
 
 ### Misattributed Venues

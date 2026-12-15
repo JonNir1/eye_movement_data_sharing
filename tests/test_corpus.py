@@ -33,11 +33,11 @@ class TestSampleConstruction:
 
     def test_sharing_group_sizes(self, combined):
         counts = combined["data_sharing_class"].value_counts()
-        assert counts["NONE"] == 154
-        assert counts["FIXATION"] == 31
+        assert counts["NONE"] == 152
+        assert counts["FIXATION"] == 33
         assert counts["TRIAL"] == 26
         assert counts["PARTICIPANT"] == 23
-        assert combined["is_sharing_data"].sum() == 80
+        assert combined["is_sharing_data"].sum() == 82
 
     def test_covariate_prevalence(self, combined):
         assert combined["HasPreprint"].sum() == 47
