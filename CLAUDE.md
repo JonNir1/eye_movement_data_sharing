@@ -691,7 +691,7 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   sits on the observed mean (9.02), so the back-transform is calibrated; the sharing one (10.71 against an observed 12.31)
   is the adjustment. Colavizza's 25% falls inside both adjusted intervals, so these data neither reproduce nor exclude it.
 - **Covariate comparison**: sharers publish in higher-impact venues, are 4.58x more likely
-  to have a preprint (with the preprint flag as it stands; see the open question on its detection), and are more recent. Author count does not differ and is equivalent within +-0.5 SD;
+  to have a preprint, and are more recent. Author count does not differ and is equivalent within +-0.5 SD;
   U.S. authorship does not differ significantly but equivalence is inconclusive; open-access status does not differ
   significantly after FDR either (p_FDR = 0.152), but equivalence cannot be established (sharers 90% open access vs 82%, OR 2.0), so
   "no difference in open access" is **not** supported.
