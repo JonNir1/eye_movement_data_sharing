@@ -72,7 +72,7 @@ def _load_godwin2025():
     data_dir = Path(__file__).resolve().parents[1] / "data"
     if str(data_dir) not in sys.path:
         sys.path.insert(0, str(data_dir))
-    from data.prepare_data import load_godwin2025
+    from prepare_data import load_godwin2025
     return load_godwin2025
 
 

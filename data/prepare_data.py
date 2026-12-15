@@ -18,6 +18,12 @@ _SHARING_CORRECTIONS = {
     "10.3758/s13423-021-01944-7": "PARTICIPANT",
 }
 
+_VENUE_CORRECTIONS = {
+    # OpenAlex's primary location is a repository rather than the journal: DOI -> journal's OpenAlex source ID
+    "10.16910/jemr.10.1.5": "S2502673154",      # PubMed -> Journal of Eye Movement Research
+}
+_VENUE_COLUMNS = ["VenueID", "VenueName", "Venue2yrMeanCitedness", "VenueHIndex", "VenueI10Index"]
+
 
 def prepare_analytical_dataset(
         godwin_path: str, metadata_path: str, apply_corrections: bool = True
@@ -34,7 +40,7 @@ def prepare_analytical_dataset(
         )
     )
     if apply_corrections:
-        merged = _correct_sharing_class(merged)
+        merged = _correct_venue(_correct_sharing_class(merged))
     return merged
 
 
@@ -80,14 +86,15 @@ def _load_or_fetch_metadata(path: str, godwin_dataset: pd.DataFrame) -> pd.DataF
     return metadata
 
 
-def _correct_sharing_class(df: pd.DataFrame) -> pd.DataFrame:
-    def bare_doi(doi: Optional[str]) -> Optional[str]:
-        if pd.isnull(doi):
-            return doi
-        match = re.search(DOI_PATTERN, doi)
-        return match.group(1).lower() if match else None
+def _bare_doi(doi: Optional[str]) -> Optional[str]:
+    if pd.isnull(doi):
+        return doi
+    match = re.search(DOI_PATTERN, doi)
+    return match.group(1).lower() if match else None
 
-    sanitized_dois = df["DOI"].map(bare_doi)
+
+def _correct_sharing_class(df: pd.DataFrame) -> pd.DataFrame:
+    sanitized_dois = df["DOI"].map(_bare_doi)
     missing = set(_SHARING_CORRECTIONS) - set(sanitized_dois.dropna())
     if missing:
         raise ValueError(f"Correction DOIs not found in the dataset: {sorted(missing)}")
@@ -95,4 +102,20 @@ def _correct_sharing_class(df: pd.DataFrame) -> pd.DataFrame:
     # apply the re-classification:
     new_df = df.copy()      # avoid SettingWithCopy warnings
     new_df["data_sharing_class"] = hand_picked_class.fillna(df["data_sharing_class"])
+    return new_df
+
+
+def _correct_venue(df: pd.DataFrame) -> pd.DataFrame:
+    """Reassign misattributed venues, copying the venue's fields from another article published in it."""
+    sanitized_dois = df["DOI"].map(_bare_doi)
+    new_df = df.copy()
+    for doi, venue_id in _VENUE_CORRECTIONS.items():
+        is_target = sanitized_dois == doi
+        if not is_target.any():
+            raise ValueError(f"Correction DOI not found in the dataset: {doi}")
+        donors = df.loc[(df["VenueID"] == venue_id) & ~is_target, _VENUE_COLUMNS]
+        if donors.empty:
+            raise ValueError(f"No other article in venue {venue_id} to copy its fields from")
+        for column in _VENUE_COLUMNS:
+            new_df.loc[is_target, column] = donors[column].iloc[0]
     return new_df
