@@ -205,7 +205,7 @@ Decisions already taken, each of which needs re-arguing before it is changed:
   **Selection and interpretation.** ML AIC (comparable across different fixed effects). The lowest AIC wins;
   candidates within 5 AIC of it (`RUNNER_UP_THRESHOLD` in nb 10) are reported as near-ties (with Akaike weights) and the first one is carried
   into the family robustness check. This replaces the earlier "simplest unless better by 2" rule. Then: the
-  share of candidates with a significant interaction of the winner's sign (a consistency check, not
+  share of the other candidates with a significant interaction of the winner's sign (a consistency check, not
   independent evidence, since they share the data, and the winner's p ignores that it was picked from four),
   the winner's b, SE, 95% CI and p, a likelihood-ratio test of the interaction against the same model
   without it, and the per-year reading when the interaction is on linear k (`b / SD(k)`). `k + log(k)` and
@@ -614,7 +614,7 @@ If a refactor moves any of these, it is a regression until proven otherwise.
   three significant (`k + k^2` p = 0.033, `log(k)` p = 0.044) and linear `k` not (b = -0.073 per SD, p = 0.060). With
   random intercepts only all four are significant (p = 0.004 to 0.013) and the SE is about 18% smaller
   (0.032 vs. 0.039), which is what the slope corrects. **This is no longer an effect that is significant in
-  every refit** (3 of 4 candidates, 3 of 5 outcomes, 3 of 3 age adjustments, 2 of 3 families, and not with the covariates' trajectories, see below), which was
+  every refit** (2 of 3 other candidates, 2 of 4 other outcomes, 2 of 2 other age adjustments, 2 of 3 other families, and not with the covariates' trajectories, see below), which was
   the author's rule for reporting it as significant, so how to report it is for the author to revisit; it is
   also a small effect (about -4.2% per year, and no gain in marginal R2), which the text should not inflate. The figure shows predicted mean citations per year for a typical article (with the raw observed means as open markers: circles for sharing, squares for non-sharing; the predictions are filled,
   `SHOW_OBSERVED_MEANS`; they are unadjusted, the curves are adjusted), back-transformed
