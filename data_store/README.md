@@ -60,7 +60,18 @@ Only the source files are tracked here. The `*.parquet` frames are derived from 
 
 | File | What it is |
 |---|---|
+| `Godwin_2025_dataset.xlsx` | **Not our data: the hand-coded spreadsheet of Godwin et al. (2025).** A frozen, unmodified copy of `Database/Results.xlsx` from their OSF project, <https://osf.io/5tmey/> (downloaded 18 December 2026; 115,489 bytes; MD5 `15f4dced06b6b8c2cdc05651e3db56b1`; one sheet, `Collated Attempts Final_28_Marc`, 693 rows x 41 columns). |
 | `Godwin_2025_metadata.csv` | The frozen OpenAlex snapshot: one row for each of the 525 records in Godwin et al.'s corpus, queried on 2 September 2026. OpenAlex data are released under CC0. It is never re-queried (see "Size and snapshot"). |
+
+The spreadsheet was created and is owned by Godwin et al.; it is included only so that the analysis reproduces
+from a fixed starting point, and no rights to it are claimed here. The OSF project lists no license. If you
+use it, cite
+
+> Godwin, H. J., Dewis, H., Darch, P. T., Hout, M. C., Ernst, D., Broadbent, P., Papesh, M., & Wolfe, J. M.
+> (2025). A sharing practices review of the visual search and eye movements literature reveals recommendations
+> for our field and others. *Behavior Research Methods*, 57(9), 235.
+
+and prefer the OSF original as your source.
 
 ## Data Integrity
 Three known problems in the data, recorded here so that anyone reusing the corpus can see what was
