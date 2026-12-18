@@ -6,7 +6,8 @@ covers the conventions and invariants the analysis code depends on.
 ## What this is
 
 Analysis code for a solo-author Brief Report submitted to *Behavior Research Methods*:
-"Data Sharing and Citation Impact in Visual Search Research". It extends the open-science
+"Incentivizing Open Science: Examining the Open Data Citation Advantage in Visual Search
+Research" (formerly "Data Sharing and Citation Impact in Visual Search Research"). It extends the open-science
 audit of Godwin et al. (2025, *BRM* 57(9):235) by joining their curated corpus with
 bibliometric indicators from OpenAlex.
 
