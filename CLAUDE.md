@@ -19,7 +19,7 @@ current in-progress revision; `brief report.pdf` is the version that was submitt
 data/       acquisition only - OpenAlex/CrossRef fetching, and _api_secrets.py
 analysis/   twelve numbered notebooks, one per research question, plus 99_ad_hoc_analyses and helpers/
 output/     exported figures
-data_store/ source data AND the derived parquet frames (gitignored, except README.md)
+data_store/ source data AND the derived parquet frames (only the two source files and README.md are tracked)
 ```
 
 **`data_store/` is not safe to delete.** It holds the two irreplaceable source files -
@@ -27,9 +27,11 @@ data_store/ source data AND the derived parquet frames (gitignored, except READM
 regenerable `*.parquet` frames. To force a rebuild, delete only the parquet files, or call
 `load_or_build(rebuild=True)`.
 
-`data_store/README.md` is the one tracked file in that directory (`.gitignore` excludes `data_store/*` and
-negates the README; it cannot exclude the directory itself, or the negation would be a no-op). It is the
-guide for the public release of the dataset: what the corpus is, how it was curated, which columns come from
+The two source files and `data_store/README.md` are the only tracked files in that directory (`.gitignore`
+excludes `data_store/*` and negates those three; it cannot exclude the directory itself, or the negations
+would be no-ops). `Godwin_2025_dataset.xlsx` is Godwin et al.'s own file, tracked as an unmodified copy of
+their OSF `Database/Results.xlsx` (MD5 `15f4dced06b6b8c2cdc05651e3db56b1`); do not re-save it in Excel, which
+changes the bytes. The README is the guide for the public release of the dataset: what the corpus is, how it was curated, which columns come from
 Godwin et al. and which from OpenAlex, and the "Data Integrity" record of the duplicate and unretrieved
 records (see "Sample construction").
 
@@ -456,7 +458,7 @@ start R subprocesses (`test_r_models.py` and the R-backed classes of `test_equiv
 so `-m "not slow"` is the quick check while editing and the full run is for before a merge. They skip themselves when Rscript or a
 package is missing.
 
-**`data_store/Godwin_2025_metadata.csv` is a frozen OpenAlex snapshot and is gitignored.** Every
+**`data_store/Godwin_2025_metadata.csv` is a frozen OpenAlex snapshot and is tracked in git.** Every
 reported number depends on it. The current snapshot was queried on **2026-09-02** (the manuscript
 should state this date, since a later query can return different counts).
 `prepare_data._load_or_fetch_metadata()` will silently re-query
