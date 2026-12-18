@@ -54,6 +54,14 @@ August and early September 2026; each row's own census timestamp is in `LastUpda
 to 1 September 2026). Citation counts move over time, so any number you compute will differ from a fresh query
 against OpenAlex today. That is why the snapshot is frozen rather than re-fetched.
 
+### Source files in this folder
+Only the source files are tracked here. The `*.parquet` frames are derived from them and are rebuilt on demand
+(run any notebook, or call `load_or_build(rebuild=True)` from `analysis/`; see `helpers/dataset.py`).
+
+| File | What it is |
+|---|---|
+| `Godwin_2025_metadata.csv` | The frozen OpenAlex snapshot: one row for each of the 525 records in Godwin et al.'s corpus, queried on 2 September 2026. OpenAlex data are released under CC0. It is never re-queried (see "Size and snapshot"). |
+
 ## Data Integrity
 Three known problems in the data, recorded here so that anyone reusing the corpus can see what was
 removed, lost or corrected.
